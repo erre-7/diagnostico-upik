@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Comercial — Arquiteto de Bolso × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand:#9B59B6; --brand-dark:#5D356D; --brand-light:#F0E6F4; --brand-mid:#C39BD3;
+  --ch-orange:#FF8C42; --ch-orange-light:#FFF5EE;
+  --green:#10B981; --green-light:#ECFDF5;
+  --amber:#F59E0B; --amber-light:#FFFBEB;
+  --blue:#3B82F6; --blue-light:#EFF6FF;
+  --purple:#8B5CF6; --purple-light:#F3EEFE;
+  --red:#EF4444;
+  --dark:#0d2900; --gray:#6B7280;
+  --gray-light:#FBFCF7; --gray-border:#E5E9DC;
+  --white:#FFFFFF; --text:#0e1a0a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--gray-light); color:var(--text); min-height:100vh; }
+.site-header { background:var(--white); border-bottom:1px solid var(--gray-border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
+.logos { display:flex; align-items:center; gap:1.25rem; }
+.logo-client { display:flex; align-items:center; gap:0.5rem; }
+.logo-client .name { font-size:1.5rem; font-weight:700; color:var(--brand); letter-spacing:-0.04em; font-family:'DM Sans',sans-serif; text-transform:lowercase; }
+.logo-client img { height:36px; width:auto; max-width:160px; object-fit:contain; }
+.logo-sep { width:1px; height:24px; background:var(--gray-border); }
+.logo-ch img { height:32px; width:auto; display:block; }
+.header-badge { background:var(--brand-light); color:var(--brand-dark); font-size:0.75rem; font-weight:600; padding:0.3rem 0.75rem; border-radius:20px; letter-spacing:0.02em; }
+.nav-tabs { background:var(--white); border-bottom:1px solid var(--gray-border); display:flex; padding:0 2rem; overflow-x:auto; position:sticky; top:60px; z-index:90; }
+.nav-tab { padding:0.875rem 1.25rem; font-size:0.85rem; font-weight:500; color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all 0.2s; background:none; border:none; font-family:'DM Sans',sans-serif; }
+.nav-tab:hover { color:var(--brand); }
+.nav-tab.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+.main { max-width:1100px; margin:0 auto; padding:2.5rem 2rem; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.section-header { margin-bottom:2rem; }
+.section-title { font-size:1.5rem; font-weight:700; color:var(--text); letter-spacing:-0.02em; }
+.section-subtitle { font-size:0.875rem; color:var(--gray); margin-top:0.35rem; }
+.section-rule { width:32px; height:3px; background:var(--brand); border-radius:2px; margin-top:0.6rem; }
+
+.hero-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr; gap:1rem; margin-bottom:1rem; }
+.hero-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.4rem; position:relative; overflow:hidden; }
+.hero-card.featured { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-color:transparent; }
+.hero-card .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.5rem; }
+.hero-card.featured .label { color:rgba(255,255,255,0.85); }
+.hero-card .value { font-size:1.9rem; font-weight:700; color:var(--text); letter-spacing:-0.03em; line-height:1; transition:transform 0.18s; }
+.hero-card.featured .value { color:white; font-size:2.2rem; }
+.hero-card .sub { font-size:0.75rem; color:var(--gray); margin-top:0.4rem; }
+.hero-card.featured .sub { color:rgba(255,255,255,0.85); }
+.accent-bar { position:absolute; bottom:0; left:0; height:3px; width:100%; background:var(--brand); border-radius:0 0 14px 14px; }
+.hero-card.featured .accent-bar { background:rgba(255,255,255,0.3); }
+
+.sc-sel-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+.sc-sel-btn { padding:0.35rem 0.9rem; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.sc-sel-btn:hover { border-color:var(--brand); color:var(--brand); }
+.sc-sel-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.sc-sel-btn.custom { border-color:var(--brand); color:var(--brand-dark); }
+.sc-sel-btn.custom.active { background:var(--brand-dark); border-color:var(--brand-dark); }
+
+.tag-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+.tag-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.25rem; border-top:3px solid var(--brand); }
+.tag-card.orange { border-top-color:var(--ch-orange); }
+.tag-card.blue { border-top-color:var(--blue); }
+.tag-card.purple { border-top-color:var(--purple); }
+.tag-name { font-weight:700; font-size:0.95rem; color:var(--text); margin-bottom:0.25rem; }
+.tag-badge { display:inline-block; font-size:0.7rem; font-weight:700; padding:0.2rem 0.5rem; border-radius:6px; margin-bottom:0.75rem; background:var(--brand-light); color:var(--brand-dark); }
+.tag-card.orange .tag-badge { background:var(--ch-orange-light); color:var(--ch-orange); }
+.tag-card.blue .tag-badge { background:var(--blue-light); color:var(--blue); }
+.tag-card.purple .tag-badge { background:var(--purple-light); color:var(--purple); }
+.tag-desc { font-size:0.8rem; color:var(--gray); line-height:1.5; }
+.tag-pills { display:flex; gap:0.4rem; margin-top:0.75rem; flex-wrap:wrap; }
+.pill { font-size:0.68rem; font-weight:700; padding:0.2rem 0.5rem; border-radius:4px; }
+.pill-brand { background:var(--brand-light); color:var(--brand-dark); }
+.pill-orange { background:var(--ch-orange-light); color:var(--ch-orange); }
+.pill-blue { background:var(--blue-light); color:var(--blue); }
+.pill-purple { background:var(--purple-light); color:var(--purple); }
+.info-box { background:var(--green-light); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.875rem; color:var(--text); line-height:1.55; }
+.info-box strong { color:var(--green); }
+.brand-info-box { background:var(--brand-light); border-left:3px solid var(--brand); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-bottom:2rem; font-size:0.85rem; color:var(--brand-dark); display:flex; align-items:center; gap:1rem; }
+
+.comp-section { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.75rem; }
+.comp-title { font-size:1rem; font-weight:700; margin-bottom:0.25rem; }
+.comp-sub { font-size:0.8rem; color:var(--gray); margin-bottom:1.5rem; }
+.bar-row { display:flex; align-items:flex-start; gap:1rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px dashed var(--gray-border); }
+.bar-row:last-of-type { border-bottom:none; padding-bottom:0; margin-bottom:0; }
+.bar-label { width:280px; flex-shrink:0; padding-top:0.15rem; }
+.bar-label .name { font-size:0.85rem; font-weight:600; color:var(--text); display:block; margin-bottom:0.2rem; line-height:1.3; }
+.bar-label .desc { font-size:0.72rem; color:var(--gray); line-height:1.45; display:block; }
+.bar-row .bar-track-wrap { flex:1; display:flex; align-items:center; gap:0.75rem; padding-top:0.25rem; flex-wrap:wrap; }
+.bar-track { flex:1; height:28px; background:var(--gray-light); border-radius:6px; overflow:hidden; min-width:120px; }
+.bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:0.75rem; transition:width .25s ease; }
+.bar-fill span { font-size:0.72rem; font-weight:600; color:white; white-space:nowrap; }
+.bar-pct { font-size:0.85rem; font-weight:700; color:var(--text); width:46px; text-align:right; }
+.bar-tag { font-size:0.7rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:4px; width:96px; text-align:center; flex-shrink:0; }
+.bar-tag.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.bar-tag.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.bar-tag.visualizacao { background:var(--blue-light); color:var(--blue); }
+.bar-tag.n3 { background:var(--purple-light); color:var(--purple); }
+.bar-customize { display:flex; align-items:center; gap:0.5rem; }
+.bar-customize select { padding:0.25rem 0.4rem; font-size:0.7rem; border:1px solid var(--gray-border); border-radius:6px; background:white; font-family:'DM Sans',sans-serif; cursor:pointer; }
+.bar-customize input[type=range] { width:80px; accent-color:var(--brand); }
+.bar-customize .ret-pct { font-family:'DM Mono',monospace; font-size:0.7rem; font-weight:700; color:var(--brand-dark); width:36px; text-align:right; }
+.switch-mini { position:relative; display:inline-block; width:32px; height:18px; }
+.switch-mini input { opacity:0; width:0; height:0; }
+.switch-mini span { position:absolute; cursor:pointer; inset:0; background:#cbd0bf; border-radius:18px; transition:.2s; }
+.switch-mini span::before { content:""; position:absolute; height:14px; width:14px; left:2px; top:2px; background:white; border-radius:50%; transition:.2s; }
+.switch-mini input:checked + span { background:var(--brand); }
+.switch-mini input:checked + span::before { transform:translateX(14px); }
+.bar-row.excluded { opacity:0.4; }
+.bar-row.excluded .bar-fill { background:#cbd0bf !important; }
+
+#comp-live-banner { display:none; background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 100%); color:white; padding:1.25rem 1.75rem; border-radius:14px; margin-bottom:1rem; box-shadow:0 6px 20px rgba(0,0,0,0.15); position:sticky; top:108px; z-index:50; }
+#comp-live-banner .live-row { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; }
+#comp-live-banner .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; opacity:0.85; margin-bottom:0.2rem; }
+#comp-live-banner .num-row { display:flex; align-items:baseline; gap:0.6rem; }
+#comp-live-banner .live-num { font-size:2.4rem; font-weight:700; letter-spacing:-0.03em; line-height:1; transition:transform 0.18s; }
+#comp-live-banner .delta { font-size:0.85rem; opacity:0.85; }
+#comp-live-banner .help { font-size:0.78rem; opacity:0.9; line-height:1.5; max-width:340px; }
+
+.mode-toggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1.25rem; }
+.mode-toggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.mode-toggle button.active { background:var(--brand); color:white; }
+
+.impact-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.impact-card.highlight { border-color:var(--brand); }
+.impact-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.75rem; }
+.impact-compare { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+.impact-before, .impact-after { text-align:center; flex:1; }
+.impact-arrow { font-size:1.2rem; color:var(--brand); }
+.impact-val { font-size:1.6rem; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1; }
+.impact-val.before { color:var(--gray); }
+.impact-val.after { color:var(--green); }
+.impact-sub { font-size:0.72rem; color:var(--gray); margin-top:0.3rem; }
+.impact-delta { font-size:0.78rem; font-weight:700; background:var(--green-light); color:var(--green); padding:0.25rem 0.65rem; border-radius:20px; display:inline-block; }
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+.scale-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
+.scale-card { background:var(--gray-light); border-radius:12px; padding:1.25rem; text-align:center; }
+.scale-card.featured { background:var(--brand-light); border:1.5px solid var(--brand-mid); }
+.scale-val { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--brand); letter-spacing:-0.03em; }
+.scale-label { font-size:0.78rem; color:var(--gray); margin-top:0.3rem; line-height:1.4; }
+.time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.time-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.25rem; }
+.time-icon { font-size:1.4rem; margin-bottom:0.5rem; }
+.time-title { font-size:0.9rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+.time-desc { font-size:0.78rem; color:var(--gray); line-height:1.45; }
+.op-control { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+.op-control label { font-size:0.78rem; font-weight:500; color:var(--gray); width:140px; }
+.ctrl-btn { width:32px; height:32px; border-radius:50%; border:2px solid var(--brand); background:white; color:var(--brand); font-size:1.1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:'DM Sans',sans-serif; }
+.ctrl-btn:hover { background:var(--brand); color:white; }
+.ctrl-val-op { font-size:1.2rem; font-weight:700; color:var(--brand); min-width:4rem; text-align:center; font-family:'DM Mono',monospace; }
+
+.methods-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.method-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; overflow:hidden; }
+.method-head { background:var(--brand); color:white; padding:0.875rem 1rem; font-weight:700; font-size:0.9rem; }
+.method-body { padding:1rem; }
+.method-desc { font-size:0.8rem; color:var(--gray); margin-bottom:0.875rem; line-height:1.5; font-weight:500; text-align:center; }
+.vant { font-size:0.78rem; color:var(--green); font-weight:600; margin-bottom:0.2rem; }
+.method-text { font-size:0.76rem; color:var(--gray); line-height:1.45; }
+
+.audit-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+.ticket-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; overflow:hidden; }
+.ticket-head { padding:0.875rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--gray-border); background:var(--gray-light); }
+.ticket-tag-label { font-size:0.72rem; font-weight:700; font-family:'DM Mono',monospace; color:var(--gray); letter-spacing:0.02em; }
+.ticket-badge { font-size:0.68rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:20px; white-space:nowrap; }
+.ticket-badge.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.ticket-badge.visualizacao { background:var(--blue-light); color:var(--blue); }
+.ticket-badge.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.ticket-badge.n3 { background:var(--purple-light); color:var(--purple); }
+.ticket-body { padding:1.25rem; }
+.ticket-chat { margin-bottom:1rem; }
+.msg-bubble { font-size:0.8rem; line-height:1.55; padding:0.6rem 0.85rem; border-radius:12px 12px 12px 4px; background:#f0f2f5; color:var(--text); display:inline-block; max-width:100%; }
+.msg-bubble.agent { background:var(--brand-light); color:var(--brand-dark); border-radius:12px 12px 4px 12px; margin-top:0.4rem; }
+.msg-who { font-size:0.65rem; color:var(--gray); margin-top:0.25rem; }
+.ticket-why { background:var(--gray-light); border-radius:8px; padding:0.75rem 1rem; font-size:0.78rem; color:var(--gray); line-height:1.55; border-left:3px solid var(--brand); }
+.ticket-why strong { color:var(--brand-dark); }
+.audit-filter-bar { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:1.25rem; }
+.audit-filter-bar .filter-label { font-size:0.78rem; font-weight:600; color:var(--gray); margin-right:0.25rem; }
+.filter-btn { padding:0.3rem 0.85rem; border-radius:20px; font-size:0.78rem; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+.filter-btn:hover { border-color:var(--brand); color:var(--brand); }
+.filter-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.filter-btn.edicao.active { background:var(--ch-orange); border-color:var(--ch-orange); color:white; }
+.filter-btn.viz.active { background:var(--blue); border-color:var(--blue); color:white; }
+.filter-btn.cont.active { background:var(--brand); border-color:var(--brand); color:white; }
+.filter-btn.n3.active { background:var(--purple); border-color:var(--purple); color:white; }
+.audit-count { font-size:0.78rem; color:var(--gray); margin-left:auto; }
+.ticket-card.hidden { display:none; }
+
+.roi-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:1.25rem; }
+.roi-input { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.roi-input h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:1rem; }
+.roi-field { margin-bottom:1rem; }
+.roi-field label { display:block; font-size:0.78rem; font-weight:500; color:var(--text); margin-bottom:0.35rem; }
+.roi-field input { width:100%; padding:0.55rem 0.75rem; font-family:'DM Sans',sans-serif; font-size:0.9rem; border:1px solid var(--gray-border); border-radius:8px; background:white; color:var(--text); }
+.roi-output { background:linear-gradient(135deg,var(--dark) 0%,#1f3d10 100%); color:white; border-radius:14px; padding:1.75rem; }
+.roi-output h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); margin-bottom:0.5rem; }
+.roi-period { display:inline-flex; background:rgba(255,255,255,0.08); border-radius:8px; padding:3px; margin-bottom:1.25rem; }
+.roi-period button { padding:0.35rem 0.85rem; font-size:0.75rem; font-weight:600; border:none; background:transparent; color:rgba(255,255,255,0.7); border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.roi-period button.active { background:var(--brand); color:white; }
+.roi-result { background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem 1.25rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; }
+.roi-result.feat { background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); }
+.roi-result .lbl { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); display:block; margin-bottom:0.2rem; }
+.roi-result .desc { font-size:0.7rem; color:rgba(255,255,255,0.7); }
+.roi-result .val { font-family:'DM Mono',monospace; font-size:1.4rem; font-weight:700; color:white; }
+.roi-result.feat .val { color:var(--brand); font-size:1.6rem; }
+
+@media(max-width:768px) {
+  .hero-grid { grid-template-columns:1fr 1fr; }
+  .tag-grid { grid-template-columns:1fr; }
+  .methods-grid { grid-template-columns:1fr 1fr; }
+  .bar-label { width:130px; font-size:0.72rem; }
+  .audit-grid { grid-template-columns:1fr; }
+  .metrics-grid { grid-template-columns:1fr; }
+  .roi-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body><header class="site-header">
+<div class="logos">
+<div class="logo-client"><img src="data:image/png;base64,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" alt="Arquiteto de Bolso"></div>
+<div class="logo-sep"></div>
+<div class="logo-ch"><img src="data:image/png;base64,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" alt="Cloud Humans"></div>
+</div>
+<div class="header-badge">Diagnóstico Comercial · 200 conversas analisadas</div>
+</header><nav class="nav-tabs">
+<button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão geral</button>
+<button class="nav-tab" onclick="showTab('composicao',this)">Composição da base</button>
+<button class="nav-tab" onclick="showTab('impacto',this)">Impacto operacional</button>
+<button class="nav-tab" onclick="showTab('operacao',this)">Alinhamento operacional</button>
+<button class="nav-tab" onclick="showTab('auditoria',this)">Amostras de auditoria</button>
+</nav><main class="main">
+<div id="visao-geral" class="tab-content active">
+<div class="section-header">
+<div class="section-title">Diagnóstico Comercial — Arquiteto de Bolso</div>
+<div class="section-subtitle">200 conversas analisadas · 25 macro-temas consolidados · 18-22 mai 2026 (5 dias)</div>
+<div class="section-rule"></div>
+</div>
+
+<div class="sc-sel-row">
+<span style="font-size:0.8rem;font-weight:600;color:var(--gray)">Cenário:</span>
+<button class="sc-sel-btn" id="sel-Conservador" onclick="setHeroScenario('Conservador')">Conservador</button>
+<button class="sc-sel-btn active" id="sel-Realista" onclick="setHeroScenario('Realista')">Realista</button>
+<button class="sc-sel-btn" id="sel-Otimista" onclick="setHeroScenario('Otimista')">Otimista</button>
+<span style="width:1px;height:20px;background:var(--gray-border);margin:0 0.25rem"></span>
+<button class="sc-sel-btn custom" id="sel-Customizado" onclick="setHeroScenario('Customizado')">Customizado</button>
+<span style="font-size:0.7rem;color:var(--gray);margin-left:0.5rem">↳ ajuste por tema na aba Composição</span>
+</div>
+
+<div class="hero-grid">
+<div class="hero-card featured">
+<div class="label">Teto de automação</div>
+<div class="value" id="hero-teto">74%</div>
+<div class="sub" id="hero-teto-sub">Cenário Realista</div>
+<div class="accent-bar"></div>
+</div>
+<div class="hero-card">
+<div class="label">Tickets analisados</div>
+<div class="value">200</div>
+<div class="sub">25 temas · 18-22 mai 2026 (5 dias)</div>
+<div class="accent-bar"></div>
+</div>
+<div class="hero-card">
+<div class="label">Conteúdo</div>
+<div class="value" style="color:#9B59B6" id="card-cont-pct">38%</div>
+<div class="sub"><span id="card-cont-n">76</span> tickets · <span style="font-weight:700;color:#9B59B6">teto 100%</span></div>
+<div class="accent-bar" style="background:#9B59B6"></div>
+</div>
+<div class="hero-card">
+<div class="label">Edição</div>
+<div class="value" style="color:#FF8C42" id="card-ed-pct">24%</div>
+<div class="sub"><span id="card-ed-n">48</span> tickets · <span style="font-weight:700;color:#FF8C42">teto 55%</span></div>
+<div class="accent-bar" style="background:#FF8C42"></div>
+</div>
+<div class="hero-card">
+<div class="label">Visualização</div>
+<div class="value" style="color:#3B82F6" id="card-viz-pct">30%</div>
+<div class="sub"><span id="card-viz-n">61</span> tickets · <span style="font-weight:700;color:#3B82F6">teto 75%</span></div>
+<div class="accent-bar" style="background:#3B82F6"></div>
+</div>
+<div class="hero-card" style="border:2px solid #8B5CF6;background:#F3EEFE">
+<div class="label" style="color:#8B5CF6">⚠ Humano obrigatório</div>
+<div class="value" style="color:#8B5CF6" id="card-n3-pct">7.5%</div>
+<div class="sub" style="color:#8B5CF6;font-weight:600"><span id="card-n3-n">15</span> tickets · escalonamento</div>
+<div class="accent-bar" style="background:#8B5CF6"></div>
+</div>
+</div>
+
+<div class="brand-info-box">
+<span style="font-size:1.2rem">📋</span>
+<div>
+<strong>Sobre a análise:</strong> Consultoria de decoração de interiores 100% online em 90 minutos, a partir de R$ 199/ambiente, +50 mil clientes atendidos. Coleta sanitizada (PII removida), filtro de ruído pré-classificação, clustering em macro-temas via embeddings + classificação na taxonomia de 5 classes da Cloud Humans.
+</div>
+</div>
+
+<div class="section-header">
+<div class="section-title" style="font-size:1.15rem">Como classificamos os tickets</div>
+<div class="section-rule"></div>
+</div>
+<div class="tag-grid">
+<div class="tag-card"><div class="tag-name">Conteúdo</div><div class="tag-badge">100% nos 3 cenários</div><div class="tag-desc">FAQ pura — base de conhecimento resolve. "Como funciona", "qual o prazo", "o que é".</div><div class="tag-pills"><span class="pill pill-brand">Cons. 100%</span><span class="pill pill-brand">Real. 100%</span><span class="pill pill-brand">Otim. 100%</span></div></div>
+<div class="tag-card orange"><div class="tag-name">Edição</div><div class="tag-badge" style="background:var(--ch-orange-light);color:var(--ch-orange)">40% → 55% → 75%</div><div class="tag-desc">Exige escrita via API — cancelar, alterar cadastro, resetar senha. Teto cresce com integrações.</div><div class="tag-pills"><span class="pill pill-orange">Cons. 40%</span><span class="pill pill-orange">Real. 55%</span><span class="pill pill-orange">Otim. 75%</span></div></div>
+<div class="tag-card blue"><div class="tag-name">Visualização</div><div class="tag-badge" style="background:var(--blue-light);color:var(--blue)">60% → 75% → 85%</div><div class="tag-desc">Consulta read-only — status, rastreio, "onde está meu pedido". Integração de leitura resolve.</div><div class="tag-pills"><span class="pill pill-blue">Cons. 60%</span><span class="pill pill-blue">Real. 75%</span><span class="pill pill-blue">Otim. 85%</span></div></div>
+<div class="tag-card purple"><div class="tag-name">Escalonado N3</div><div class="tag-badge" style="background:var(--purple-light);color:var(--purple)">0% nos 3 cenários</div><div class="tag-desc">Humano sempre — negociação B2B, jurídico, contexto ambíguo. Handoff direto para o time, sem tentativa de automação.</div><div class="tag-pills"><span class="pill pill-purple">Cons. 0%</span><span class="pill pill-purple">Real. 0%</span><span class="pill pill-purple">Otim. 0%</span></div></div>
+</div>
+
+<div class="info-box">
+<strong>✓ Contexto Arquiteto de Bolso:</strong> 38% Conteúdo · 24% Edição · 30% Visualização · 7.5% N3. <em>Encerramento e agradecimento</em> concentra 17.5% do volume; top-3 somam 42.0%. Teto de automação: <strong>66% conservador</strong> a <strong>82% otimista</strong>.
+</div>
+</div><div id="composicao" class="tab-content">
+<div class="section-header">
+<div class="section-title">Composição da base de suporte</div>
+<div class="section-subtitle">25 macro-temas consolidados · 200 tickets · ordenado por volume</div>
+<div class="section-rule"></div>
+</div>
+<div class="mode-toggle">
+<button class="active" onclick="setCompMode('view',this)">Visualização padrão</button>
+<button onclick="setCompMode('custom',this)">Modo Customizado</button>
+</div>
+<div id="comp-live-banner">
+<div class="live-row">
+<div>
+<div class="label">⚡ Teto Customizado (ao vivo)</div>
+<div class="num-row">
+<span class="live-num" id="live-teto">74%</span>
+<span class="delta" id="live-delta">vs. Realista padrão</span>
+</div>
+</div>
+<div class="help">Mexa os controles abaixo e veja o teto recalcular em tempo real. O mesmo número aparece na aba <strong>Visão Geral</strong>.</div>
+</div>
+</div>
+<div class="comp-section">
+<div class="comp-title">Principais temas — Arquiteto de Bolso</div>
+<div class="comp-sub">No modo Customizado: ajuste automatizar / classe / retenção por tema e o teto recalcula em tempo real.</div>
+<div class="bar-row" data-id="tag0" data-class="Conteúdo" data-total="35">
+<div class="bar-label">
+<span class="name">Encerramento e agradecimento</span>
+<span class="desc">Cliente apenas agradece, despede ou envia mensagem curta de fechamento. Sem dúvida real.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:100.0%;background:#9B59B6"><span>35 tickets</span></div></div>
+<div class="bar-pct">17.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag0-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag1" data-class="Visualização" data-total="32">
+<div class="bar-label">
+<span class="name">Envio e validação de material (medidas, plantas, fotos)</span>
+<span class="desc">Cliente envia ou pergunta como enviar medidas, plantas ou fotos do ambiente. Inclui validação de material recebido.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:91.4%;background:#3B82F6"><span>32 tickets</span></div></div>
+<div class="bar-pct">16.0%</div>
+<div class="bar-tag visualizacao">Visualização</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" selected>Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="75" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag1-pct">75%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag2" data-class="Conteúdo" data-total="17">
+<div class="bar-label">
+<span class="name">Regras de escopo (m², ambientes integrados, múltiplos)</span>
+<span class="desc">Dúvidas sobre o que conta como 1 ou 2 consultorias (sala integrada, banheiro, suíte), limite de 20m², múltiplos ambientes no mesmo dia.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:48.6%;background:#9B59B6"><span>17 tickets</span></div></div>
+<div class="bar-pct">8.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag2-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag3" data-class="Edição" data-total="14">
+<div class="bar-label">
+<span class="name">Reagendar ou remarcar consultoria</span>
+<span class="desc">Cliente quer mudar horário, antecipar, adiar ou trocar dia da consultoria já agendada.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:40.0%;background:#FF8C42"><span>14 tickets</span></div></div>
+<div class="bar-pct">7.0%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag3-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag4" data-class="Edição" data-total="12">
+<div class="bar-label">
+<span class="name">Ajustes no projeto entregue</span>
+<span class="desc">Após receber o projeto, cliente pede alteração de layout, item esquecido, revisão de acabamento ou ajuste no plano de execução.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:34.3%;background:#FF8C42"><span>12 tickets</span></div></div>
+<div class="bar-pct">6.0%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag4-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag5" data-class="Edição" data-total="11">
+<div class="bar-label">
+<span class="name">Confirmação de consultoria</span>
+<span class="desc">Cliente precisa confirmar consultoria do dia seguinte ou tem problema em achar o botão de confirmar na plataforma.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:31.4%;background:#FF8C42"><span>11 tickets</span></div></div>
+<div class="bar-pct">5.5%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag5-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag6" data-class="Visualização" data-total="9">
+<div class="bar-label">
+<span class="name">Pagamento, NF e cobrança</span>
+<span class="desc">Dúvidas sobre forma de pagamento, segunda via, nota fiscal, cobrança duplicada.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:25.7%;background:#3B82F6"><span>9 tickets</span></div></div>
+<div class="bar-pct">4.5%</div>
+<div class="bar-tag visualizacao">Visualização</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" selected>Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="75" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag6-pct">75%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag7" data-class="Visualização" data-total="8">
+<div class="bar-label">
+<span class="name">Status e localização do projeto na plataforma</span>
+<span class="desc">Cliente não acha algum elemento na área do cliente, quer saber o status atual ou aguarda profissional iniciar.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:22.9%;background:#3B82F6"><span>8 tickets</span></div></div>
+<div class="bar-pct">4.0%</div>
+<div class="bar-tag visualizacao">Visualização</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" selected>Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="75" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag7-pct">75%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag8" data-class="Conteúdo" data-total="7">
+<div class="bar-label">
+<span class="name">Como entrar na sala da consultoria</span>
+<span class="desc">Cliente no horário da consultoria não sabe onde entrar, qual link clicar ou como acessar a plataforma da chamada.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:20.0%;background:#9B59B6"><span>7 tickets</span></div></div>
+<div class="bar-pct">3.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag8-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag9" data-class="Escalonado N3" data-total="7">
+<div class="bar-label">
+<span class="name">Cancelamento ou reembolso</span>
+<span class="desc">Cliente quer cancelar, desistir ou pedir reembolso/estorno.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:20.0%;background:#8B5CF6"><span>7 tickets</span></div></div>
+<div class="bar-pct">3.5%</div>
+<div class="bar-tag n3">Escalonado N3</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" ><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" selected>Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="0" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag9-pct">0%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag10" data-class="Visualização" data-total="6">
+<div class="bar-label">
+<span class="name">Bugs e erros técnicos na plataforma</span>
+<span class="desc">Card sumiu, painel zerado, erro ao carregar consultorias, PDF não abre, tour 360 não gerou, ambiente recém comprado não aparece.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:17.1%;background:#3B82F6"><span>6 tickets</span></div></div>
+<div class="bar-pct">3.0%</div>
+<div class="bar-tag visualizacao">Visualização</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" selected>Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="75" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag10-pct">75%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag11" data-class="Conteúdo" data-total="6">
+<div class="bar-label">
+<span class="name">Quero comprar/contratar nova consultoria</span>
+<span class="desc">Cliente quer informações de preço ou contratação adicional. Direcionamento ao comercial.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:17.1%;background:#9B59B6"><span>6 tickets</span></div></div>
+<div class="bar-pct">3.0%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag11-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag12" data-class="Escalonado N3" data-total="6">
+<div class="bar-label">
+<span class="name">Reclamação grave / escalation</span>
+<span class="desc">Cliente reclama grave, ameaça Reclame Aqui, exige outra atendente. Requer humano sensível.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:17.1%;background:#8B5CF6"><span>6 tickets</span></div></div>
+<div class="bar-pct">3.0%</div>
+<div class="bar-tag n3">Escalonado N3</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" ><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" selected>Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="0" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag12-pct">0%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag13" data-class="Edição" data-total="6">
+<div class="bar-label">
+<span class="name">Retomar consultoria (faltou, expirou ou interrompeu)</span>
+<span class="desc">Cliente faltou à consultoria, deixou expirar ou foi interrompida e quer retomar/extender prazo.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:17.1%;background:#FF8C42"><span>6 tickets</span></div></div>
+<div class="bar-pct">3.0%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag13-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag14" data-class="Visualização" data-total="6">
+<div class="bar-label">
+<span class="name">Acessar entregas (plantas, renders, guia, PDF)</span>
+<span class="desc">Cliente quer baixar/acessar guia de obra, plantas técnicas, renders 3D ou PDF do projeto.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:17.1%;background:#3B82F6"><span>6 tickets</span></div></div>
+<div class="bar-pct">3.0%</div>
+<div class="bar-tag visualizacao">Visualização</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" selected>Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="75" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag14-pct">75%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag15" data-class="Conteúdo" data-total="4">
+<div class="bar-label">
+<span class="name">Anotação ou recado para o profissional</span>
+<span class="desc">Cliente quer deixar nota ou pedido pro arquiteto antes da consultoria.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:11.4%;background:#9B59B6"><span>4 tickets</span></div></div>
+<div class="bar-pct">2.0%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag15-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag16" data-class="Conteúdo" data-total="4">
+<div class="bar-label">
+<span class="name">Como funciona o Dia AB</span>
+<span class="desc">Dúvida sobre o conceito de Dia AB (vários ambientes no mesmo dia).</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:11.4%;background:#9B59B6"><span>4 tickets</span></div></div>
+<div class="bar-pct">2.0%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag16-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag17" data-class="Edição" data-total="3">
+<div class="bar-label">
+<span class="name">Login e senha na plataforma</span>
+<span class="desc">Cliente não consegue logar, esqueceu senha, precisa resetar acesso.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:8.6%;background:#FF8C42"><span>3 tickets</span></div></div>
+<div class="bar-pct">1.5%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag17-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag18" data-class="Conteúdo" data-total="1">
+<div class="bar-label">
+<span class="name">Promoções (Diamante, ambiente grátis, descontos)</span>
+<span class="desc">Dúvida sobre cupons, ambiente grátis no plano Diamante, descontos sazonais.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#9B59B6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag18-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag19" data-class="Edição" data-total="1">
+<div class="bar-label">
+<span class="name">Ajuste de cadastro (email, dados pessoais)</span>
+<span class="desc">Cliente colocou email errado no cadastro ou quer trocar dado pessoal.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#FF8C42"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag19-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag20" data-class="Edição" data-total="1">
+<div class="bar-label">
+<span class="name">Preferência por mesma profissional</span>
+<span class="desc">Cliente quer agendar próxima consultoria com a mesma arquiteta de antes.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#FF8C42"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag edicao">Edição</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" selected>Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="55" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag20-pct">55%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag21" data-class="Conteúdo" data-total="1">
+<div class="bar-label">
+<span class="name">Próximos passos após compra (onboarding)</span>
+<span class="desc">Cliente recém-comprado aguardando contato, sem saber o que fazer.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#9B59B6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag21-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag22" data-class="Escalonado N3" data-total="1">
+<div class="bar-label">
+<span class="name">Suporte pós-entrega (marceneiro, obra)</span>
+<span class="desc">Dúvida técnica durante a obra (marceneiro/engenheiro questiona algo do projeto).</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#8B5CF6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag n3">Escalonado N3</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" ><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" selected>Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="0" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag22-pct">0%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag23" data-class="Conteúdo" data-total="1">
+<div class="bar-label">
+<span class="name">Duração e formato da consultoria</span>
+<span class="desc">Dúvidas sobre quanto tempo dura, formato online, como é a reunião.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#9B59B6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag conteudo">Conteúdo</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" checked><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" selected>Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" >Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="100" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag23-pct">100%</span>
+</div>
+</div>
+</div><div class="bar-row" data-id="tag24" data-class="Escalonado N3" data-total="1">
+<div class="bar-label">
+<span class="name">Candidatura / parceria com a empresa</span>
+<span class="desc">Pessoa quer trabalhar como arquiteta no AB ou propor parceria. Não é demanda CS.</span>
+
+</div>
+<div class="bar-track-wrap">
+<div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2.9%;background:#8B5CF6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.5%</div>
+<div class="bar-tag n3">Escalonado N3</div>
+<div class="bar-customize" style="display:none">
+<label class="switch-mini" title="Automatizar"><input type="checkbox" data-action="include" ><span></span></label>
+<select data-action="cls" title="Classe">
+<option value="Conteúdo" >Conteúdo</option>
+<option value="Edição" >Edição</option>
+<option value="Visualização" >Visualização</option>
+<option value="Escalonado N3" selected>Escalonado N3</option>
+</select>
+<input type="range" min="0" max="100" step="5" value="0" data-action="ret" title="Retenção %">
+<span class="ret-pct" data-id="tag24-pct">0%</span>
+</div>
+</div>
+</div>
+</div>
+</div><div id="impacto" class="tab-content">
+<div class="section-header">
+<div class="section-title">Impacto operacional</div>
+<div class="section-subtitle">Calculadora dinâmica baseada no cenário selecionado</div>
+<div class="section-rule"></div>
+</div>
+<div class="mode-toggle">
+<button class="active" onclick="setImpactMode('qual',this)">Impacto qualitativo</button>
+<button onclick="setImpactMode('roi',this)">Modo ROI</button>
+</div>
+<div id="impact-qual">
+<div class="op-control">
+<label>Tickets/mês</label>
+<button class="ctrl-btn" onclick="changeOp('vol',-500)">−</button>
+<span class="ctrl-val-op" id="op-vol">4,000</span>
+<button class="ctrl-btn" onclick="changeOp('vol',500)">+</button>
+</div>
+<div class="op-control">
+<label>1ª resposta (h)</label>
+<button class="ctrl-btn" onclick="changeOp('ttr',-1)">−</button>
+<span class="ctrl-val-op" id="op-ttr">4</span>
+<button class="ctrl-btn" onclick="changeOp('ttr',1)">+</button>
+</div>
+<div class="op-control">
+<label>Resolução (h)</label>
+<button class="ctrl-btn" onclick="changeOp('trt',-1)">−</button>
+<span class="ctrl-val-op" id="op-trt">24</span>
+<button class="ctrl-btn" onclick="changeOp('trt',1)">+</button>
+</div>
+<div class="op-control">
+<label>CSAT atual (%)</label>
+<button class="ctrl-btn" onclick="changeOp('csat',-2)">−</button>
+<span class="ctrl-val-op" id="op-csat">75</span>
+<button class="ctrl-btn" onclick="changeOp('csat',2)">+</button>
+</div>
+<div class="metrics-grid" id="metricsGrid"></div>
+<div style="font-size:0.95rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem">📈 Capacidade de escalar</div>
+<div class="scale-grid" id="scaleGrid"></div>
+<div style="font-size:0.95rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem">⏱️ Tempo do time liberado</div>
+<div class="time-grid" id="timeGrid"></div>
+</div>
+<div id="impact-roi" style="display:none">
+<div class="roi-grid">
+<div class="roi-input">
+<h4>Inputs</h4>
+<div class="roi-field"><label>Volume mensal de tickets</label><input type="number" id="roi-vol" value="4000"></div>
+<div class="roi-field"><label>Custo por ticket resolvido (R$)</label><input type="text" id="roi-price"><div style="font-size:0.7rem;color:var(--gray);margin-top:0.3rem">Auto-calculado pela tabela de preços ClaudIA conforme volume. Você pode editar.</div></div>
+<div class="roi-field"><label>Custo de setup (R$)</label><input type="number" id="roi-setup" value="40000"></div>
+<div class="roi-field"><label>Teto aplicado</label><input type="text" id="roi-teto" readonly style="background:var(--gray-light)"></div>
+</div>
+<div class="roi-output">
+<h4>Resultados</h4>
+<div class="roi-period"><button class="active" onclick="setRoiPeriod('mes',this)">Por mês</button><button onclick="setRoiPeriod('ano',this)">Por ano</button></div>
+<div class="roi-result feat"><div><span class="lbl">Tickets resolvidos pela ClaudIA</span><span class="desc">com base no teto aplicado</span></div><span class="val" id="roi-resolvidos">—</span></div>
+<div class="roi-result"><div><span class="lbl">Custo variável da ClaudIA</span><span class="desc">tickets × preço/ticket</span></div><span class="val" id="roi-custo">—</span></div>
+<div class="roi-result"><div><span class="lbl">Custo por ticket resolvido</span><span class="desc">incluindo amortização de setup (12m)</span></div><span class="val" id="roi-cpt">—</span></div>
+<div class="roi-result"><div><span class="lbl">Tickets residuais (humanos)</span><span class="desc">complexidade alta / N3</span></div><span class="val" id="roi-residual">—</span></div>
+</div>
+</div>
+</div>
+</div><div id="operacao" class="tab-content">
+<div class="section-header">
+<div class="section-title">Alinhamento operacional</div>
+<div class="section-subtitle">Como construir a base de conhecimento da ClaudIA pra Arquiteto de Bolso</div>
+<div class="section-rule"></div>
+</div>
+<div class="methods-grid">
+<div class="method-card"><div class="method-head">📋 Diagnóstico → IDS</div><div class="method-body"><div class="method-desc">O próprio output deste relatório vira a primeira leva de IDS</div><div class="vant">✓ Cobertura imediata</div><div class="method-text">Os conteúdos canônicos gerados aqui (perguntas + respostas) são importados direto pra base. Top temas cobertos no dia 1.</div></div></div>
+<div class="method-card"><div class="method-head">🔄 Conversas reais</div><div class="method-body"><div class="method-desc">Após go-live, monitoramento contínuo dos tickets que a IA não resolveu</div><div class="vant">✓ Aprende com a operação</div><div class="method-text">Toda semana novas perguntas frequentes são incorporadas à IDS. A base evolui com o uso real.</div></div></div>
+<div class="method-card"><div class="method-head">📚 Base existente</div><div class="method-body"><div class="method-desc">FAQs, central de ajuda, manuais internos do cliente</div><div class="vant">✓ Reaproveitamento</div><div class="method-text">Importação e adaptação ao formato N1 da ClaudIA. Versão controlada, audit trail completo.</div></div></div>
+<div class="method-card"><div class="method-head">🛠️ Integrações API</div><div class="method-body"><div class="method-desc">Conectar ClaudIA aos sistemas internos do cliente</div><div class="vant">✓ Destrava Edição + Visualização</div><div class="method-text">APIs de consulta de status, escrita em cadastro, recuperação de senha. Sem integração: só Conteúdo automatiza (38% da base).</div></div></div>
+</div>
+</div><div id="auditoria" class="tab-content">
+<div class="section-header">
+<div class="section-title">Amostras de auditoria</div>
+<div class="section-subtitle">Um ticket real por macro-tema · PII removida · 25 exemplos</div>
+<div class="section-rule"></div>
+</div>
+<div class="audit-filter-bar" id="auditFilterBar">
+<span class="filter-label">Filtrar:</span>
+<button class="filter-btn active" onclick="filterAudit('all',this)">Todos</button>
+<button class="filter-btn cont" onclick="filterAudit('classif-conteudo',this)">🟢 Conteúdo</button>
+<button class="filter-btn edicao" onclick="filterAudit('classif-edicao',this)">🟠 Edição</button>
+<button class="filter-btn viz" onclick="filterAudit('classif-visualizacao',this)">🔵 Visualização</button>
+<button class="filter-btn n3" onclick="filterAudit('classif-n3',this)">🟣 N3</button>
+<span class="audit-count" id="auditCount"></span>
+</div>
+<div class="audit-grid">
+<div class="ticket-card" data-classif="conteudo" data-tag="tag0">
+<div class="ticket-head">
+<span class="ticket-tag-label">Encerramento e agradecimento</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Perfeito (sem dúvida)</div>
+<div class="msg-bubble agent">Que bom! Se precisar de algo mais, é só chamar por aqui. Tenha um excelente dia.</div>
+<div class="msg-who">35 tickets · 17.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Cliente apenas agradece, despede ou envia mensagem curta de fechamento. Sem dúvida real.</div>
+</div>
+</div><div class="ticket-card" data-classif="visualizacao" data-tag="tag1">
+<div class="ticket-head">
+<span class="ticket-tag-label">Envio e validação de material (medidas, plantas, fotos)</span>
+<span class="ticket-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Não estou conseguindo entrar no ambiente para ver as imagens da consultoria, podem reenviar?</div>
+<div class="msg-bubble agent">Claro, vou te enviar as imagens da consultoria por aqui. [consulta_API imagens_consultoria com cpf] Se estiver tudo certo, peço para a profissional finalizar a lista de produtos e a planta com medidas.</div>
+<div class="msg-who">32 tickets · 16.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Visualização?</strong> Cliente envia ou pergunta como enviar medidas, plantas ou fotos do ambiente. Inclui validação de material recebido.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag2">
+<div class="ticket-head">
+<span class="ticket-tag-label">Regras de escopo (m², ambientes integrados, múltiplos)</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Vocês podem validar a base do meu ambiente e confirmar se preciso de 2 consultorias?</div>
+<div class="msg-bubble agent">Sim, com base nas medidas que você nos passou, o ambiente tem mais de 20m², então pela nossa metodologia precisamos de 2 consultorias para resolver o espaço todo. Pode conferir a base que montamos e validar para seguirmos.</div>
+<div class="msg-who">17 tickets · 8.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Dúvidas sobre o que conta como 1 ou 2 consultorias (sala integrada, banheiro, suíte), limite de 20m², múltiplos ambientes no mesmo dia.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag3">
+<div class="ticket-head">
+<span class="ticket-tag-label">Reagendar ou remarcar consultoria</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">A profissional não vai trabalhar no dia que agendei, dá pra remarcar?</div>
+<div class="msg-bubble agent">Conseguimos remarcar sim. [consulta_API horarios_disponiveis profissional + cpf] e te passamos os próximos horários disponíveis para você escolher.</div>
+<div class="msg-who">14 tickets · 7.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente quer mudar horário, antecipar, adiar ou trocar dia da consultoria já agendada.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag4">
+<div class="ticket-head">
+<span class="ticket-tag-label">Ajustes no projeto entregue</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Posso pedir um ajuste na posição da mesa/abertura da porta no projeto entregue?</div>
+<div class="msg-bubble agent">Pode sim. Me envia a imagem com o ajuste desejado que eu repasso para a profissional. Assim que ela concluir os ajustes, te aviso por aqui.</div>
+<div class="msg-who">12 tickets · 6.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Após receber o projeto, cliente pede alteração de layout, item esquecido, revisão de acabamento ou ajuste no plano de execução.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag5">
+<div class="ticket-head">
+<span class="ticket-tag-label">Confirmação de consultoria</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Como faço para confirmar minha consultoria no painel?</div>
+<div class="msg-bubble agent">Você precisa confirmar até as 18h do dia anterior. Na sua área do cliente: 1) clique na consultoria, 2) clique em AGENDAMENTO, 3) no meio da página tem o botão CONFIRMAR, 4) aparece a mensagem de confirmação. Passo a passo: https://upik.notion.site/Como-confirmar-minha-consultoria-ac846380767445c9b3</div>
+<div class="msg-who">11 tickets · 5.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente precisa confirmar consultoria do dia seguinte ou tem problema em achar o botão de confirmar na plataforma.</div>
+</div>
+</div><div class="ticket-card" data-classif="visualizacao" data-tag="tag6">
+<div class="ticket-head">
+<span class="ticket-tag-label">Pagamento, NF e cobrança</span>
+<span class="ticket-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Agora não está mais aparecendo nada no painel, o que fazer?</div>
+<div class="msg-bubble agent">Me envia seu CPF para verificar o status do seu painel. [consulta_API status_painel com cpf] Se for erro de carregamento, saia e entre novamente fazendo login manual com email e senha.</div>
+<div class="msg-who">9 tickets · 4.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Visualização?</strong> Dúvidas sobre forma de pagamento, segunda via, nota fiscal, cobrança duplicada.</div>
+</div>
+</div><div class="ticket-card" data-classif="visualizacao" data-tag="tag7">
+<div class="ticket-head">
+<span class="ticket-tag-label">Status e localização do projeto na plataforma</span>
+<span class="ticket-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">O que falta para finalizar meu projeto?</div>
+<div class="msg-bubble agent">[consulta_API status_consultorias com cpf] Verifiquei aqui: falta apenas a conferência do material da consultoria #X - &lt;ambiente&gt;. O restante está em ordem, só falta você fazer o agendamento das próximas pelo painel.</div>
+<div class="msg-who">8 tickets · 4.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Visualização?</strong> Cliente não acha algum elemento na área do cliente, quer saber o status atual ou aguarda profissional iniciar.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag8">
+<div class="ticket-head">
+<span class="ticket-tag-label">Como entrar na sala da consultoria</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Como faço para iniciar minha consultoria no horário marcado?</div>
+<div class="msg-bubble agent">Na hora da consultoria, entra na sua área do cliente, clica no balãozinho do chat, expande a tela e manda qualquer mensagem para o profissional. Importante: temos tolerância de 15min de atraso, depois o sistema libera para reagendamento automaticamente.</div>
+<div class="msg-who">7 tickets · 3.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Cliente no horário da consultoria não sabe onde entrar, qual link clicar ou como acessar a plataforma da chamada.</div>
+</div>
+</div><div class="ticket-card" data-classif="n3" data-tag="tag9">
+<div class="ticket-head">
+<span class="ticket-tag-label">Cancelamento ou reembolso</span>
+<span class="ticket-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Comprei 2 consultorias mas só usei 1, posso pedir estorno da que não vou usar?</div>
+<div class="msg-bubble agent">Conseguimos realizar o estorno sim, caso não queira utilizar em nenhum outro espaço. Também é possível deixar a consultoria em aberto até o fim de todos seus atendimentos e, se não usar, fazemos o estorno depois. Funciona mesmo após os 7 dias de arrependimento.</div>
+<div class="msg-who">7 tickets · 3.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Escalonado N3?</strong> Cliente quer cancelar, desistir ou pedir reembolso/estorno.</div>
+</div>
+</div><div class="ticket-card" data-classif="visualizacao" data-tag="tag10">
+<div class="ticket-head">
+<span class="ticket-tag-label">Bugs e erros técnicos na plataforma</span>
+<span class="ticket-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Não consigo mais acessar o chat da minha consultoria, o que aconteceu?</div>
+<div class="msg-bubble agent">[consulta_API status_consultoria com cpf] Seu atendimento foi pausado por inatividade. Se as imagens entregues estão como você gostaria, posso aprovar com a profissional para ela finalizar a planta com medidas e a lista de produtos. Me confirma se está tudo aprovado.</div>
+<div class="msg-who">6 tickets · 3.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Visualização?</strong> Card sumiu, painel zerado, erro ao carregar consultorias, PDF não abre, tour 360 não gerou, ambiente recém comprado não aparece.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag11">
+<div class="ticket-head">
+<span class="ticket-tag-label">Quero comprar/contratar nova consultoria</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Qual o valor para comprar consultorias avulsas que faltam?</div>
+<div class="msg-bubble agent">Cada consultoria avulsa custa R$199,00. Para comprar, fale direto com nosso time comercial pelo link: https://link.arquitetodebolso.com.br/comercial</div>
+<div class="msg-who">6 tickets · 3.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Cliente quer informações de preço ou contratação adicional. Direcionamento ao comercial.</div>
+</div>
+</div><div class="ticket-card" data-classif="n3" data-tag="tag12">
+<div class="ticket-head">
+<span class="ticket-tag-label">Reclamação grave / escalation</span>
+<span class="ticket-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Da próxima vez quero falar com outra pessoa (reclamação genérica).</div>
+<div class="msg-bubble agent">Sinto muito pelo desconforto. Vou repassar seu feedback ao time. Se quiser detalhar o que aconteceu para conseguirmos resolver, fico à disposição por aqui.</div>
+<div class="msg-who">6 tickets · 3.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Escalonado N3?</strong> Cliente reclama grave, ameaça Reclame Aqui, exige outra atendente. Requer humano sensível.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag13">
+<div class="ticket-head">
+<span class="ticket-tag-label">Retomar consultoria (faltou, expirou ou interrompeu)</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Tinha consultoria agendada mas não consegui entrar, como retomar?</div>
+<div class="msg-bubble agent">[consulta_API consultoria com cpf] Verifiquei: o atendimento foi pausado por inatividade e você ainda tem direito a 30min restantes. Posso reagendar para outro dia, mas não será com o mesmo profissional. Me confirma se quer seguir.</div>
+<div class="msg-who">6 tickets · 3.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente faltou à consultoria, deixou expirar ou foi interrompida e quer retomar/extender prazo.</div>
+</div>
+</div><div class="ticket-card" data-classif="visualizacao" data-tag="tag14">
+<div class="ticket-head">
+<span class="ticket-tag-label">Acessar entregas (plantas, renders, guia, PDF)</span>
+<span class="ticket-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Onde encontro o Guia da Obra/Reforma do meu painel?</div>
+<div class="msg-bubble agent">Vou te enviar o Guia da Obra em PDF por aqui mesmo. Se quiser contratar mais ambientes, te direciono para nosso time comercial.</div>
+<div class="msg-who">6 tickets · 3.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Visualização?</strong> Cliente quer baixar/acessar guia de obra, plantas técnicas, renders 3D ou PDF do projeto.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag15">
+<div class="ticket-head">
+<span class="ticket-tag-label">Anotação ou recado para o profissional</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Como vou ficar sabendo quando o ajuste do projeto for feito?</div>
+<div class="msg-bubble agent">Quando a profissional concluir o ajuste, te avisamos por aqui. Se ficar pronto ainda hoje, a gente já te chama; caso contrário, retornamos assim que tivermos a confirmação.</div>
+<div class="msg-who">4 tickets · 2.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Cliente quer deixar nota ou pedido pro arquiteto antes da consultoria.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag16">
+<div class="ticket-head">
+<span class="ticket-tag-label">Como funciona o Dia AB</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Como funciona a consultoria do pacote com layout + Dia AB?</div>
+<div class="msg-bubble agent">Você tem 1 consultoria de 90min para definir o layout geral e, separadamente, 2 Dias AB, cada um com material de até 4 ambientes. Cada Dia AB acontece em um dia distinto com agendamento próprio. O atendimento é por texto/áudio aqui no chat, não por chamada de voz.</div>
+<div class="msg-who">4 tickets · 2.0% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Dúvida sobre o conceito de Dia AB (vários ambientes no mesmo dia).</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag17">
+<div class="ticket-head">
+<span class="ticket-tag-label">Login e senha na plataforma</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Não consigo acessar a área do cliente, a senha não é aceita.</div>
+<div class="msg-bubble agent">Tenta acessar com o seu email cadastrado e a senha padrão 123456 — ela costuma funcionar para o primeiro acesso. Se ainda assim não entrar, me chama de volta por aqui que eu reseto manualmente.</div>
+<div class="msg-who">3 tickets · 1.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente não consegue logar, esqueceu senha, precisa resetar acesso.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag18">
+<div class="ticket-head">
+<span class="ticket-tag-label">Promoções (Diamante, ambiente grátis, descontos)</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Comprei consultoria na promoção do ambiente grátis mas só aparece 1 ambiente para agendar.</div>
+<div class="msg-bubble agent">O ambiente de presente é válido apenas a partir da compra de 2 consultorias. Como você comprou apenas 1, não tem direito ao ambiente grátis. Se quiser ativar o benefício, basta adquirir mais 1 consultoria com nosso time comercial.</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Dúvida sobre cupons, ambiente grátis no plano Diamante, descontos sazonais.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag19">
+<div class="ticket-head">
+<span class="ticket-tag-label">Ajuste de cadastro (email, dados pessoais)</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Coloquei um email errado no cadastro, vocês conseguem alterar?</div>
+<div class="msg-bubble agent">Consigo alterar sim. Me informa o CPF cadastrado e o novo email. Após a alteração, vou resetar sua senha para 123456 e você acessa em https://www.app2.arquitetodebolso.com.br/login. [consulta_API atualizar_email com cpf]</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente colocou email errado no cadastro ou quer trocar dado pessoal.</div>
+</div>
+</div><div class="ticket-card" data-classif="edicao" data-tag="tag20">
+<div class="ticket-head">
+<span class="ticket-tag-label">Preferência por mesma profissional</span>
+<span class="ticket-badge edicao">🟠 Edição</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Consigo agendar minhas próximas consultorias com a mesma profissional que me atendeu antes?</div>
+<div class="msg-bubble agent">Sim, tem como manter a mesma profissional, mas com custo adicional de R$ 59,00 por atendimento. Me confirma seu CPF que envio o link de pagamento. Após pagar, o card já fica vinculado a ela e você agenda direto no site. [consulta_API gerar_cobranca_manter_profissional com cpf]</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Edição?</strong> Cliente quer agendar próxima consultoria com a mesma arquiteta de antes.</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag21">
+<div class="ticket-head">
+<span class="ticket-tag-label">Próximos passos após compra (onboarding)</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Acabei de contratar e estou esperando vocês entrarem em contato para agendar, é assim mesmo?</div>
+<div class="msg-bubble agent">O agendamento é feito por você na área do cliente após preencher as informações do ambiente. Acesse https://www.app2.arquitetodebolso.com.br/login com email cadastrado e senha 123456, preencha o painel e o formulário, e em seguida o sistema libera o agendamento.</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Cliente recém-comprado aguardando contato, sem saber o que fazer.</div>
+</div>
+</div><div class="ticket-card" data-classif="n3" data-tag="tag22">
+<div class="ticket-head">
+<span class="ticket-tag-label">Suporte pós-entrega (marceneiro, obra)</span>
+<span class="ticket-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Meu marceneiro disse que algumas coisas do projeto não dão pra fazer, vocês podem me orientar?</div>
+<div class="msg-bubble agent">Sobre painel em parede de gesso: é preciso reforço estrutural ou distribuição do peso (chão/teto). Confirme com engenheiro como a parede foi feita. Sobre portas ripadas: é usual e executável, depende do marceneiro saber executar. Sobre prateleiras: o ideal é fixar na parede para garantir sustentação</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Escalonado N3?</strong> Dúvida técnica durante a obra (marceneiro/engenheiro questiona algo do projeto).</div>
+</div>
+</div><div class="ticket-card" data-classif="conteudo" data-tag="tag23">
+<div class="ticket-head">
+<span class="ticket-tag-label">Duração e formato da consultoria</span>
+<span class="ticket-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Quanto tempo falta para a entrega do meu projeto?</div>
+<div class="msg-bubble agent">Me confirma o CPF cadastrado. [consulta_API status_projeto com cpf] As entregas finalizadas ficam disponíveis na área do cliente, na seção de documentos adicionais.</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Conteúdo?</strong> Dúvidas sobre quanto tempo dura, formato online, como é a reunião.</div>
+</div>
+</div><div class="ticket-card" data-classif="n3" data-tag="tag24">
+<div class="ticket-head">
+<span class="ticket-tag-label">Candidatura / parceria com a empresa</span>
+<span class="ticket-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="ticket-body">
+<div class="ticket-chat">
+<div class="msg-bubble">Como faço para trabalhar como arquiteta no Arquiteto de Bolso?</div>
+<div class="msg-bubble agent">Você pode enviar seu portfólio e currículo para o e-mail profissional@arquitetodebolso.com.br. A responsável faz a triagem e retorna em caso de fit.</div>
+<div class="msg-who">1 tickets · 0.5% da base</div>
+</div>
+<div class="ticket-why"><strong>Por que Escalonado N3?</strong> Pessoa quer trabalhar como arquiteta no AB ou propor parceria. Não é demanda CS.</div>
+</div>
+</div>
+</div>
+</div>
+</main><script id="data" type="application/json">{"macros": [{"id": "tag0", "name": "Encerramento e agradecimento", "description": "Cliente apenas agradece, despede ou envia mensagem curta de fechamento. Sem dúvida real.", "total": 35, "pct": 17.5, "class": "Conteúdo"}, {"id": "tag1", "name": "Envio e validação de material (medidas, plantas, fotos)", "description": "Cliente envia ou pergunta como enviar medidas, plantas ou fotos do ambiente. Inclui validação de material recebido.", "total": 32, "pct": 16.0, "class": "Visualização"}, {"id": "tag2", "name": "Regras de escopo (m², ambientes integrados, múltiplos)", "description": "Dúvidas sobre o que conta como 1 ou 2 consultorias (sala integrada, banheiro, suíte), limite de 20m², múltiplos ambientes no mesmo dia.", "total": 17, "pct": 8.5, "class": "Conteúdo"}, {"id": "tag3", "name": "Reagendar ou remarcar consultoria", "description": "Cliente quer mudar horário, antecipar, adiar ou trocar dia da consultoria já agendada.", "total": 14, "pct": 7.0, "class": "Edição"}, {"id": "tag4", "name": "Ajustes no projeto entregue", "description": "Após receber o projeto, cliente pede alteração de layout, item esquecido, revisão de acabamento ou ajuste no plano de execução.", "total": 12, "pct": 6.0, "class": "Edição"}, {"id": "tag5", "name": "Confirmação de consultoria", "description": "Cliente precisa confirmar consultoria do dia seguinte ou tem problema em achar o botão de confirmar na plataforma.", "total": 11, "pct": 5.5, "class": "Edição"}, {"id": "tag6", "name": "Pagamento, NF e cobrança", "description": "Dúvidas sobre forma de pagamento, segunda via, nota fiscal, cobrança duplicada.", "total": 9, "pct": 4.5, "class": "Visualização"}, {"id": "tag7", "name": "Status e localização do projeto na plataforma", "description": "Cliente não acha algum elemento na área do cliente, quer saber o status atual ou aguarda profissional iniciar.", "total": 8, "pct": 4.0, "class": "Visualização"}, {"id": "tag8", "name": "Como entrar na sala da consultoria", "description": "Cliente no horário da consultoria não sabe onde entrar, qual link clicar ou como acessar a plataforma da chamada.", "total": 7, "pct": 3.5, "class": "Conteúdo"}, {"id": "tag9", "name": "Cancelamento ou reembolso", "description": "Cliente quer cancelar, desistir ou pedir reembolso/estorno.", "total": 7, "pct": 3.5, "class": "Escalonado N3"}, {"id": "tag10", "name": "Bugs e erros técnicos na plataforma", "description": "Card sumiu, painel zerado, erro ao carregar consultorias, PDF não abre, tour 360 não gerou, ambiente recém comprado não aparece.", "total": 6, "pct": 3.0, "class": "Visualização"}, {"id": "tag11", "name": "Quero comprar/contratar nova consultoria", "description": "Cliente quer informações de preço ou contratação adicional. Direcionamento ao comercial.", "total": 6, "pct": 3.0, "class": "Conteúdo"}, {"id": "tag12", "name": "Reclamação grave / escalation", "description": "Cliente reclama grave, ameaça Reclame Aqui, exige outra atendente. Requer humano sensível.", "total": 6, "pct": 3.0, "class": "Escalonado N3"}, {"id": "tag13", "name": "Retomar consultoria (faltou, expirou ou interrompeu)", "description": "Cliente faltou à consultoria, deixou expirar ou foi interrompida e quer retomar/extender prazo.", "total": 6, "pct": 3.0, "class": "Edição"}, {"id": "tag14", "name": "Acessar entregas (plantas, renders, guia, PDF)", "description": "Cliente quer baixar/acessar guia de obra, plantas técnicas, renders 3D ou PDF do projeto.", "total": 6, "pct": 3.0, "class": "Visualização"}, {"id": "tag15", "name": "Anotação ou recado para o profissional", "description": "Cliente quer deixar nota ou pedido pro arquiteto antes da consultoria.", "total": 4, "pct": 2.0, "class": "Conteúdo"}, {"id": "tag16", "name": "Como funciona o Dia AB", "description": "Dúvida sobre o conceito de Dia AB (vários ambientes no mesmo dia).", "total": 4, "pct": 2.0, "class": "Conteúdo"}, {"id": "tag17", "name": "Login e senha na plataforma", "description": "Cliente não consegue logar, esqueceu senha, precisa resetar acesso.", "total": 3, "pct": 1.5, "class": "Edição"}, {"id": "tag18", "name": "Promoções (Diamante, ambiente grátis, descontos)", "description": "Dúvida sobre cupons, ambiente grátis no plano Diamante, descontos sazonais.", "total": 1, "pct": 0.5, "class": "Conteúdo"}, {"id": "tag19", "name": "Ajuste de cadastro (email, dados pessoais)", "description": "Cliente colocou email errado no cadastro ou quer trocar dado pessoal.", "total": 1, "pct": 0.5, "class": "Edição"}, {"id": "tag20", "name": "Preferência por mesma profissional", "description": "Cliente quer agendar próxima consultoria com a mesma arquiteta de antes.", "total": 1, "pct": 0.5, "class": "Edição"}, {"id": "tag21", "name": "Próximos passos após compra (onboarding)", "description": "Cliente recém-comprado aguardando contato, sem saber o que fazer.", "total": 1, "pct": 0.5, "class": "Conteúdo"}, {"id": "tag22", "name": "Suporte pós-entrega (marceneiro, obra)", "description": "Dúvida técnica durante a obra (marceneiro/engenheiro questiona algo do projeto).", "total": 1, "pct": 0.5, "class": "Escalonado N3"}, {"id": "tag23", "name": "Duração e formato da consultoria", "description": "Dúvidas sobre quanto tempo dura, formato online, como é a reunião.", "total": 1, "pct": 0.5, "class": "Conteúdo"}, {"id": "tag24", "name": "Candidatura / parceria com a empresa", "description": "Pessoa quer trabalhar como arquiteta no AB ou propor parceria. Não é demanda CS.", "total": 1, "pct": 0.5, "class": "Escalonado N3"}], "total": 200, "tetos": {"Conservador": 65.9, "Realista": 74.1, "Otimista": 81.9}, "retencao": {"Conservador": {"Conteúdo": 1.0, "Edição": 0.4, "Visualização": 0.6, "Escalonado N3": 0.0}, "Realista": {"Conteúdo": 1.0, "Edição": 0.55, "Visualização": 0.75, "Escalonado N3": 0.0}, "Otimista": {"Conteúdo": 1.0, "Edição": 0.75, "Visualização": 0.85, "Escalonado N3": 0.0}}, "pricing_tiers": [[4999, 3.89], [9999, 3.68], [24999, 3.31], [49999, 2.61], [1000000000, 2.42]]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const TETOS = DATA.retencao;
+const TETO_POND = DATA.tetos;
+let currentScenario = 'Realista';
+let op = { ttr:4, trt:24, csat:75, vol:4000 };
+let roiPeriod = 'mes';
+
+const CSTATE = {};
+DATA.macros.forEach(m => {
+  CSTATE[m.id] = {
+    cls: m.class,
+    include: m.class !== 'Escalonado N3',
+    ret: m.class === 'Conteúdo' ? 100 : (m.class === 'Edição' ? 55 : (m.class === 'Visualização' ? 75 : 0))
+  };
+});
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'impacto') renderImpact();
+}
+
+function computeCustomTeto() {
+  let s = 0;
+  DATA.macros.forEach(m => {
+    const st = CSTATE[m.id];
+    if (st.include) s += m.total * st.ret / 100;
+  });
+  return s / DATA.total * 100;
+}
+
+function updateDistribution() {
+  const dist = {'Conteúdo':0, 'Edição':0, 'Visualização':0, 'Escalonado N3':0};
+  DATA.macros.forEach(m => {
+    const st = CSTATE[m.id];
+    dist[st.cls] = (dist[st.cls] || 0) + m.total;
+  });
+  const total = DATA.total;
+  const conPct = dist['Conteúdo'] / total * 100;
+  const conN = dist['Conteúdo'];
+  const edN = dist['Edição'];
+  const edPct = edN / total * 100;
+  const vizN = dist['Visualização'];
+  const vizPct = vizN / total * 100;
+  const n3N = dist['Escalonado N3'];
+  const n3Pct = n3N / total * 100;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('card-cont-pct', Math.round(conPct) + '%');
+  set('card-cont-n', conN.toLocaleString('pt-BR'));
+  set('card-ed-pct', Math.round(edPct) + '%');
+  set('card-ed-n', edN.toLocaleString('pt-BR'));
+  set('card-viz-pct', Math.round(vizPct) + '%');
+  set('card-viz-n', vizN.toLocaleString('pt-BR'));
+  set('card-n3-pct', n3Pct.toFixed(1) + '%');
+  set('card-n3-n', n3N.toLocaleString('pt-BR'));
+  ['card-cont-pct','card-ed-pct','card-viz-pct','card-n3-pct'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.transition = 'transform 0.18s';
+      el.style.transform = 'scale(1.06)';
+      setTimeout(() => { el.style.transform = 'scale(1)'; }, 200);
+    }
+  });
+}
+
+function setHeroScenario(name) {
+  document.querySelectorAll('.sc-sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sel-'+name).classList.add('active');
+  currentScenario = name;
+  let teto = (name === 'Customizado') ? computeCustomTeto() : TETO_POND[name];
+  document.getElementById('hero-teto').textContent = Math.round(teto) + '%';
+  document.getElementById('hero-teto-sub').textContent = 'Cenário ' + name;
+  const liveEl = document.getElementById('live-teto');
+  if (liveEl) liveEl.textContent = Math.round(teto) + '%';
+  const liveDelta = document.getElementById('live-delta');
+  if (liveDelta) {
+    const realTeto = TETO_POND['Realista'];
+    const d = teto - realTeto;
+    const sign = d >= 0 ? '+' : '';
+    liveDelta.textContent = sign + d.toFixed(1) + 'pp vs. Realista padrão';
+  }
+  updateDistribution();
+  renderImpact();
+  renderROI();
+}
+
+function setCompMode(mode, btn) {
+  document.querySelectorAll('#composicao .mode-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const show = (mode === 'custom');
+  document.querySelectorAll('.bar-customize').forEach(el => el.style.display = show ? 'flex' : 'none');
+  document.getElementById('comp-live-banner').style.display = show ? 'block' : 'none';
+  if (show) setHeroScenario('Customizado');
+}
+
+document.querySelectorAll('.bar-row').forEach(row => {
+  const id = row.dataset.id;
+  const incEl = row.querySelector('input[data-action="include"]');
+  const clsEl = row.querySelector('select[data-action="cls"]');
+  const retEl = row.querySelector('input[data-action="ret"]');
+  const pctEl = row.querySelector('.ret-pct');
+  if (!incEl) return;
+  if (CSTATE[id].cls === 'Escalonado N3') incEl.checked = false;
+  pctEl.textContent = retEl.value + '%';
+  function onChange() {
+    CSTATE[id].include = incEl.checked;
+    CSTATE[id].cls = clsEl.value;
+    CSTATE[id].ret = parseInt(retEl.value);
+    row.classList.toggle('excluded', !incEl.checked);
+    pctEl.textContent = retEl.value + '%';
+    if (currentScenario === 'Customizado') {
+      const teto = computeCustomTeto();
+      const heroEl = document.getElementById('hero-teto');
+      const liveEl = document.getElementById('live-teto');
+      const liveDelta = document.getElementById('live-delta');
+      if (heroEl) {
+        heroEl.textContent = Math.round(teto) + '%';
+        heroEl.style.transition = 'transform 0.18s';
+        heroEl.style.transform = 'scale(1.08)';
+        setTimeout(() => { heroEl.style.transform = 'scale(1)'; }, 200);
+      }
+      if (liveEl) {
+        liveEl.textContent = Math.round(teto) + '%';
+        liveEl.style.transition = 'transform 0.18s';
+        liveEl.style.transform = 'scale(1.08)';
+        setTimeout(() => { liveEl.style.transform = 'scale(1)'; }, 200);
+      }
+      if (liveDelta) {
+        const realTeto = TETO_POND['Realista'];
+        const d = teto - realTeto;
+        const sign = d >= 0 ? '+' : '';
+        liveDelta.textContent = sign + d.toFixed(1) + 'pp vs. Realista padrão';
+      }
+      updateDistribution();
+      renderImpact();
+      renderROI();
+    }
+  }
+  incEl.addEventListener('change', onChange);
+  clsEl.addEventListener('change', () => {
+    const def = clsEl.value === 'Conteúdo' ? 100 : (clsEl.value === 'Edição' ? 55 : (clsEl.value === 'Visualização' ? 75 : 0));
+    retEl.value = def;
+    onChange();
+  });
+  retEl.addEventListener('input', onChange);
+});
+
+function fmt(n) { return n.toLocaleString('pt-BR', {maximumFractionDigits:0}); }
+function fmtBR(n) { return 'R$ ' + n.toLocaleString('pt-BR', {maximumFractionDigits:0}); }
+
+function changeOp(key, d) {
+  const limits = { ttr:[1,48], trt:[2,168], csat:[10,100], vol:[200,100000] };
+  op[key] = Math.max(limits[key][0], Math.min(limits[key][1], op[key]+d));
+  renderImpact();
+}
+
+function getCurrentTeto() {
+  return (currentScenario === 'Customizado') ? computeCustomTeto() : TETO_POND[currentScenario];
+}
+
+function renderImpact() {
+  const teto = getCurrentTeto() / 100;
+  const iaVol = Math.round(op.vol * teto);
+  const human = op.vol - iaVol;
+  const trtIA = Math.max(1, Math.round(op.trt * 0.35));
+  const csatIA = Math.min(98, Math.round(op.csat * 1.18));
+  const pctFree = Math.round((iaVol / op.vol) * 100);
+  document.getElementById('op-ttr').textContent = op.ttr;
+  document.getElementById('op-trt').textContent = op.trt;
+  document.getElementById('op-csat').textContent = op.csat;
+  document.getElementById('op-vol').textContent = fmt(op.vol);
+  const mg = document.getElementById('metricsGrid');
+  if (mg) mg.innerHTML = `
+    <div class="impact-card highlight">
+      <div class="impact-label">⚡ Tempo de 1ª resposta</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.ttr}h</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">&lt;5min</div><div class="impact-sub">Com ClaudIA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ ${Math.round(op.ttr*60/5)}× mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">🕐 Tempo de resolução</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.trt}h</div><div class="impact-sub">Hoje (média)</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${trtIA}h</div><div class="impact-sub">Tickets automatizados</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ 65% mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">😊 CSAT estimado</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.csat}%</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${csatIA}%</div><div class="impact-sub">Projeção com ClaudIA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↑ +${csatIA - op.csat}pp de satisfação</span></div>
+    </div>
+    <div class="impact-card highlight">
+      <div class="impact-label">🤖 Tickets resolvidos pela ClaudIA</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">0</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${fmt(iaVol)}</div><div class="impact-sub">Por mês</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">${pctFree}% do volume total</span></div>
+    </div>`;
+  const sg = document.getElementById('scaleGrid');
+  if (sg) sg.innerHTML = `
+    <div class="scale-card"><div class="scale-val">+50%</div><div class="scale-label">${fmt(Math.round(op.vol*1.5))} tickets/mês<br>sem novo headcount</div></div>
+    <div class="scale-card featured"><div class="scale-val">2×</div><div class="scale-label">${fmt(op.vol*2)} tickets/mês<br>mesma equipe</div></div>
+    <div class="scale-card"><div class="scale-val">3×</div><div class="scale-label">${fmt(op.vol*3)} tickets/mês<br>com pequeno reforço</div></div>`;
+  const tg = document.getElementById('timeGrid');
+  if (tg) tg.innerHTML = `
+    <div class="time-card"><div class="time-icon">⏱️</div><div class="time-title">${fmt(Math.round(pctFree * op.vol * 0.05))}h liberadas/mês</div><div class="time-desc">Horas que o time para de gastar em tickets repetitivos e usa em casos complexos.</div></div>
+    <div class="time-card"><div class="time-icon">🎯</div><div class="time-title">Foco no que importa</div><div class="time-desc">Os ${fmt(human)} tickets humanos/mês recebem atenção total — casos complexos e exceções.</div></div>
+    <div class="time-card"><div class="time-icon">📈</div><div class="time-title">Escala sem contratação</div><div class="time-desc">Crescimento absorvido pela ClaudIA — equipe atual suporta múltiplos do volume sem novo headcount.</div></div>`;
+}
+
+function setImpactMode(mode, btn) {
+  document.querySelectorAll('#impacto .mode-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('impact-qual').style.display = (mode === 'qual') ? '' : 'none';
+  document.getElementById('impact-roi').style.display = (mode === 'roi') ? '' : 'none';
+  if (mode === 'roi') renderROI();
+}
+
+function priceForVolume(v) {
+  for (const [cap, p] of DATA.pricing_tiers) { if (v <= cap) return p; }
+  return DATA.pricing_tiers[DATA.pricing_tiers.length-1][1];
+}
+
+let priceManuallySet = false;
+function renderROI() {
+  const teto = getCurrentTeto();
+  const vol = parseInt(document.getElementById('roi-vol').value) || 0;
+  const setup = parseFloat(document.getElementById('roi-setup').value) || 0;
+  const priceEl = document.getElementById('roi-price');
+  if (!priceManuallySet) priceEl.value = priceForVolume(vol).toFixed(2);
+  const price = parseFloat(priceEl.value) || 0;
+  const resolvidos = vol * teto / 100;
+  const residual = vol - resolvidos;
+  const custoVar = resolvidos * price;
+  const mult = roiPeriod === 'ano' ? 12 : 1;
+  document.getElementById('roi-teto').value = Math.round(teto) + '% (' + currentScenario + ')';
+  document.getElementById('roi-resolvidos').textContent = fmt(resolvidos*mult);
+  document.getElementById('roi-custo').textContent = fmtBR(custoVar*mult);
+  const cpt = resolvidos > 0 ? (custoVar + setup/12) / resolvidos : 0;
+  document.getElementById('roi-cpt').textContent = fmtBR(cpt);
+  document.getElementById('roi-residual').textContent = fmt(residual*mult);
+}
+
+function setRoiPeriod(p, btn) {
+  document.querySelectorAll('.roi-period button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  roiPeriod = p;
+  renderROI();
+}
+
+document.getElementById('roi-vol').addEventListener('input', () => { priceManuallySet = false; renderROI(); });
+document.getElementById('roi-price').addEventListener('input', () => { priceManuallySet = true; renderROI(); });
+document.getElementById('roi-setup').addEventListener('input', renderROI);
+
+function filterAudit(filter, btn) {
+  document.querySelectorAll('#auditFilterBar .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.ticket-card');
+  let visible = 0;
+  cards.forEach(card => {
+    let show = false;
+    if (filter === 'all') show = true;
+    else if (filter.startsWith('classif-')) show = card.dataset.classif === filter.replace('classif-','');
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('auditCount').textContent = visible + ' de ' + cards.length + ' exemplos';
+}
+
+renderImpact();
+renderROI();
+filterAudit('all', document.querySelector('#auditFilterBar .filter-btn'));
+</script>
+</body>
+</html>
